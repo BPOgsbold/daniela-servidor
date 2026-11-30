@@ -3193,13 +3193,8 @@ app.post('/api/solicitud-cita-dian', async (req, res) => {
 async function llamarIA(sistema, mensajes, maxTokens) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('Falta ANTHROPIC_API_KEY en el servidor.');
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.CHAT_ANALISIS_MODELO || 'claude-sonnet-4-5', max_tokens: maxTokens || 1200, system: sistema, messages: mensajes }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j.error && j.error.message) || ('IA error ' + r.status));
+  // Si el modelo fue retirado por Anthropic, modelo_ia elige solo el vigente (30/11/2026).
+  const j = await require('./modelo_ia').mensajes({ model: process.env.CHAT_ANALISIS_MODELO || 'claude-sonnet-4-5', max_tokens: maxTokens || 1200, system: sistema, messages: mensajes });
   return (j.content || []).map((b) => b.text || '').join('').trim();
 }
 const CAMPOS_CLIENTE_IA = ['nombre_cliente', 'placa', 'numero_identificacion', 'estado', 'estado_caso', 'etapa', 'tipo_servicio', 'servicio', 'vehiculo', 'asesor', 'observaciones'];

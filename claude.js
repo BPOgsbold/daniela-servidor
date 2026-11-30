@@ -122,12 +122,11 @@ citando la norma o concepto DIAN/UPME solo si aporta valor. Si es un libreto
 para el cliente, entrégalo completo (puede ser más largo). Si hay un dato
 pendiente, cierra recordándoselo de forma breve dentro del mismo párrafo.`;
 
-  const response = await anthropic.messages.create({
-    model,
-    max_tokens: 1200,
-    system,
-    messages: [{ role: 'user', content: mensaje }],
-  });
+  const mia = require('./modelo_ia');
+  const pedir = (m) => anthropic.messages.create({ model: m, max_tokens: 1200, system, messages: [{ role: 'user', content: mensaje }] });
+  let response;
+  try { response = await pedir(mia.reemplazos[model] || model); }
+  catch (e) { if (!mia.esModeloRetirado(e.status, e.message)) throw e; response = await pedir(await mia.modeloVigente(model)); } // modelo retirado → el vigente
 
   const textBlock = response.content.find((b) => b.type === 'text');
   return textBlock ? textBlock.text.trim() : 'No tengo una respuesta clara en este momento.';
